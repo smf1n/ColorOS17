@@ -1,0 +1,552 @@
+/* ============================================================
+   ColorOS 17 · App · Weather
+   Живой фон, облака, солнце, дождь,
+   главный блок города и температуры,
+   стеклянные виджеты: почасовой, 7 дней, сетка 2×2.
+   ============================================================ */
+
+/* ============================================================
+   КОРНЕВОЙ КОНТЕЙНЕР
+   ============================================================ */
+.cos-weather-root{
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    #1a5fa8 0%,
+    #2d7fc4 35%,
+    #4a9dd4 65%,
+    #87bfe0 100%
+  );
+  transition: background var(--dur-slow) var(--ease-spring);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cos-weather-root.rainy{
+  background: linear-gradient(
+    180deg,
+    #1b2733 0%,
+    #2a3a4a 40%,
+    #3d5266 70%,
+    #5a6e85 100%
+  );
+}
+
+/* ============================================================
+   ФОН: НЕБО, СОЛНЦЕ, ОБЛАКА, ДОЖДЬ
+   ============================================================ */
+.cos-weather-sky{
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(255, 255, 255, .14),
+    transparent 60%
+  );
+}
+
+/* Солнце в правом верхнем углу */
+.cos-weather-sun{
+  position: absolute;
+  top: 6%;
+  right: -30px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 245, 200, .95) 0%,
+    rgba(255, 220, 130, .55) 25%,
+    rgba(255, 200, 100, .15) 55%,
+    transparent 75%
+  );
+  filter: blur(4px);
+  pointer-events: none;
+  animation: weatherSunGlow 6s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+.cos-weather-root.rainy .cos-weather-sun{
+  opacity: 0.15;
+}
+
+@keyframes weatherSunGlow{
+  0%, 100%{
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  50%{
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+/* Облака — медленно плывут */
+.cos-weather-clouds{
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cos-weather-cloud{
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, .55),
+    rgba(255, 255, 255, .10) 70%,
+    transparent 100%
+  );
+  filter: blur(20px);
+  will-change: transform;
+}
+
+.cloud-1{
+  top: 12%;
+  left: -10%;
+  width: 240px;
+  height: 90px;
+  opacity: 0.55;
+  animation: weatherCloudMove1 40s linear infinite;
+}
+
+.cloud-2{
+  top: 25%;
+  left: 40%;
+  width: 180px;
+  height: 70px;
+  opacity: 0.45;
+  animation: weatherCloudMove2 55s linear infinite;
+}
+
+.cloud-3{
+  top: 40%;
+  left: 60%;
+  width: 300px;
+  height: 100px;
+  opacity: 0.35;
+  animation: weatherCloudMove1 65s linear infinite reverse;
+}
+
+@keyframes weatherCloudMove1{
+  0%{ transform: translateX(0); }
+  100%{ transform: translateX(500px); }
+}
+
+@keyframes weatherCloudMove2{
+  0%{ transform: translateX(0); }
+  100%{ transform: translateX(-600px); }
+}
+
+/* Дождь */
+.cos-weather-rain{
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cos-weather-drop{
+  position: absolute;
+  top: -20px;
+  width: 2px;
+  height: 14px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(200, 220, 255, .85)
+  );
+  border-radius: 2px;
+  animation: weatherRainFall linear infinite;
+  will-change: transform;
+}
+
+@keyframes weatherRainFall{
+  0%{ transform: translateY(0) translateX(0); opacity: 0; }
+  10%{ opacity: 1; }
+  100%{ transform: translateY(120vh) translateX(-10px); opacity: 0.5; }
+}
+
+/* ============================================================
+   СКРОЛЛ-КОНТЕЙНЕР
+   ============================================================ */
+.cos-weather-scroll{
+  position: relative;
+  z-index: 5;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 54px 18px 90px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.cos-weather-scroll::-webkit-scrollbar{ display: none; }
+
+/* ============================================================
+   ГЛАВНЫЙ БЛОК
+   ============================================================ */
+.cos-weather-main{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 30px;
+  padding: 12px 0;
+}
+
+.cos-weather-city{
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .30);
+  margin-bottom: 8px;
+}
+
+.cos-weather-temp{
+  font-size: clamp(82px, 26vw, 136px);
+  font-weight: 200;
+  letter-spacing: -6px;
+  line-height: 0.92;
+  color: #fff;
+  text-shadow:
+    0 6px 40px rgba(0, 0, 0, .35),
+    0 1px 2px rgba(0, 0, 0, .25);
+  font-variant-numeric: tabular-nums;
+  margin-left: -6px;
+}
+
+.cos-weather-cond{
+  font-size: 13px;
+  color: rgba(255, 255, 255, .85);
+  margin-top: 10px;
+  letter-spacing: 0.3px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .30);
+  padding: 0 12px;
+  line-height: 1.4;
+}
+
+/* ============================================================
+   СТЕКЛЯННЫЕ КАРТОЧКИ
+   ============================================================ */
+.cos-weather-root .cos-card{
+  background: rgba(255, 255, 255, .16);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: var(--radius-card);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .35),
+    0 8px 24px rgba(0, 0, 0, .20);
+  color: #fff;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+.cos-weather-card-title{
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, .65);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 14px 16px 8px;
+}
+
+/* ============================================================
+   ПОЧАСОВОЙ ПРОГНОЗ
+   ============================================================ */
+.cos-weather-hourly-card{
+  padding-bottom: 14px;
+}
+
+.cos-weather-hourly{
+  display: flex;
+  gap: 6px;
+  padding: 4px 12px 4px 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cos-weather-hourly::-webkit-scrollbar{ display: none; }
+
+.cos-weather-hour{
+  flex-shrink: 0;
+  width: 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 4px;
+  border-radius: 16px;
+  transition: background var(--dur-base) var(--ease-spring);
+}
+
+.cos-weather-hour:hover{
+  background: rgba(255, 255, 255, .10);
+}
+
+.cos-weather-hour-time{
+  font-size: 11px;
+  color: rgba(255, 255, 255, .75);
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+
+.cos-weather-hour-icon{
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  color: #ffd76a;
+}
+
+.cos-weather-hour-icon svg{
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cos-weather-root.rainy .cos-weather-hour-icon{
+  color: #a8c8e8;
+}
+
+.cos-weather-hour-temp{
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   ПРОГНОЗ НА 7 ДНЕЙ
+   ============================================================ */
+.cos-weather-daily-card{
+  padding-bottom: 14px;
+}
+
+.cos-weather-daily{
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 12px;
+}
+
+.cos-weather-day{
+  display: grid;
+  grid-template-columns: 70px 34px 1fr 80px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+
+.cos-weather-day:last-child{ border-bottom: none; }
+
+.cos-weather-day-name{
+  font-size: 13px;
+  font-weight: 500;
+  color: #fff;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cos-weather-day-icon{
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  color: #ffd76a;
+}
+
+.cos-weather-day-icon svg{
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cos-weather-root.rainy .cos-weather-day-icon{
+  color: #a8c8e8;
+}
+
+.cos-weather-day-bar{
+  position: relative;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .12);
+  overflow: hidden;
+}
+
+.cos-weather-day-bar-fill{
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 99px;
+  background: linear-gradient(
+    90deg,
+    #78b4ff 0%,
+    #ffd76a 50%,
+    #ff9500 100%
+  );
+  box-shadow: 0 0 8px rgba(255, 180, 100, .45);
+}
+
+.cos-weather-root.rainy .cos-weather-day-bar-fill{
+  background: linear-gradient(
+    90deg,
+    #4a6a8a 0%,
+    #6b8bab 50%,
+    #8ac0e0 100%
+  );
+}
+
+.cos-weather-day-temps{
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2px;
+}
+
+.cos-weather-day-low{
+  color: rgba(255, 255, 255, .55);
+}
+
+.cos-weather-day-high{
+  color: #fff;
+  font-weight: 500;
+}
+
+/* ============================================================
+   МИНИ-СЕТКА 2×2
+   ============================================================ */
+.cos-weather-mini-grid{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.cos-weather-mini{
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 112px;
+}
+
+.cos-weather-mini-title{
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, .65);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 6px;
+}
+
+.cos-weather-mini-value{
+  font-size: 28px;
+  font-weight: 300;
+  letter-spacing: -0.5px;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.cos-weather-mini-value small{
+  font-size: 14px;
+  font-weight: 400;
+  opacity: 0.7;
+  letter-spacing: 0;
+}
+
+.cos-weather-mini-sub{
+  font-size: 11px;
+  color: rgba(255, 255, 255, .60);
+  margin-top: 4px;
+  line-height: 1.3;
+  letter-spacing: 0.2px;
+}
+
+/* ============================================================
+   ТЁМНАЯ / СВЕТЛАЯ ТЕМА
+   ============================================================ */
+body.light .cos-weather-root .cos-card{
+  background: rgba(255, 255, 255, .30);
+  border-color: rgba(255, 255, 255, .45);
+}
+
+/* ============================================================
+   АДАПТИВ
+   ============================================================ */
+@media (max-width: 360px){
+  .cos-weather-scroll{
+    padding: 48px 14px 80px;
+  }
+  .cos-weather-city{
+    font-size: 18px;
+  }
+  .cos-weather-cond{
+    font-size: 12px;
+  }
+  .cos-weather-hour{
+    width: 56px;
+  }
+  .cos-weather-hour-temp{
+    font-size: 13px;
+  }
+  .cos-weather-day{
+    grid-template-columns: 60px 30px 1fr 72px;
+    gap: 8px;
+    padding: 8px 4px;
+  }
+  .cos-weather-day-name{
+    font-size: 12px;
+  }
+  .cos-weather-day-temps{
+    font-size: 11px;
+  }
+  .cos-weather-mini{
+    padding: 14px;
+    min-height: 100px;
+  }
+  .cos-weather-mini-value{
+    font-size: 24px;
+  }
+  .cos-weather-mini-sub{
+    font-size: 10px;
+  }
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce){
+  .cos-weather-sun,
+  .cos-weather-cloud,
+  .cos-weather-drop{
+    animation: none !important;
+  }
+  .cos-weather-hour{
+    transition-duration: 0.01ms !important;
+  }
+}
