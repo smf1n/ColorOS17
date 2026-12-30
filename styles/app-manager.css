@@ -1,0 +1,368 @@
+/* ============================================================
+   ColorOS 17 · App · Phone Manager
+   Кольцо оценки, кнопка оптимизации, сетка 2×2 инструментов,
+   световая волна сканирования.
+   ============================================================ */
+
+/* ============================================================
+   КОРНЕВОЙ КОНТЕЙНЕР
+   ============================================================ */
+.cos-manager-root{
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--text-primary);
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cos-manager-scroll{
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 54px 18px 90px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.cos-manager-scroll::-webkit-scrollbar{ display: none; }
+
+/* ============================================================
+   КОЛЬЦО ОЦЕНКИ
+   ============================================================ */
+.cos-mgr-ring-wrap{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 22px 0 8px;
+  margin-bottom: 20px;
+}
+
+.cos-mgr-ring{
+  position: relative;
+  width: 220px;
+  height: 220px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 1px var(--glass-inset),
+    0 12px 40px var(--shadow-strong),
+    0 0 0 4px rgba(255, 255, 255, .04);
+  transition:
+    background var(--dur-slow) var(--ease-spring),
+    box-shadow var(--dur-slow) var(--ease-spring);
+  will-change: transform;
+}
+
+.cos-mgr-ring.optimized{
+  background: rgba(0, 184, 124, .10);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .30),
+    0 12px 40px var(--shadow-strong),
+    0 0 32px rgba(0, 184, 124, .35),
+    0 0 0 4px rgba(0, 184, 124, .15);
+}
+
+.cos-mgr-ring.scanning{
+  animation: mgrRingScanPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes mgrRingScanPulse{
+  0%, 100%{
+    box-shadow:
+      inset 0 1px 1px var(--glass-inset),
+      0 12px 40px var(--shadow-strong),
+      0 0 0 4px rgba(61, 139, 255, .15);
+  }
+  50%{
+    box-shadow:
+      inset 0 1px 1px var(--glass-inset),
+      0 12px 40px var(--shadow-strong),
+      0 0 32px rgba(61, 139, 255, .45),
+      0 0 0 4px rgba(61, 139, 255, .25);
+  }
+}
+
+.cos-mgr-ring-svg{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cos-mgr-ring-track{
+  opacity: 1;
+}
+
+.cos-mgr-ring-progress{
+  transition: stroke-dashoffset 600ms cubic-bezier(.22,1,.36,1);
+  will-change: stroke-dashoffset;
+}
+
+.cos-mgr-ring-glow{
+  transition: stroke-dashoffset 600ms cubic-bezier(.22,1,.36,1);
+  will-change: stroke-dashoffset;
+}
+
+.cos-mgr-ring-wave{
+  transition: opacity 300ms;
+}
+
+.cos-mgr-ring-content{
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  pointer-events: none;
+}
+
+.cos-mgr-score{
+  font-size: 64px;
+  font-weight: 200;
+  letter-spacing: -2px;
+  line-height: 1;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 12px rgba(61, 139, 255, .35);
+  transition: color var(--dur-slow) var(--ease-spring);
+}
+
+.cos-mgr-ring.optimized .cos-mgr-score{
+  color: #00B87C;
+  text-shadow: 0 2px 16px rgba(0, 184, 124, .55);
+}
+
+.cos-mgr-label{
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+  font-weight: 500;
+  line-height: 1.3;
+  max-width: 150px;
+}
+
+.cos-mgr-ring.optimized .cos-mgr-label{
+  color: #00B87C;
+}
+
+/* ============================================================
+   КНОПКА «ОПТИМИЗИРОВАТЬ»
+   ============================================================ */
+.cos-mgr-optimize-btn{
+  margin-top: 20px;
+  padding: 14px 32px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  transition:
+    transform var(--dur-base) var(--ease-bounce),
+    background var(--dur-slow) var(--ease-spring),
+    box-shadow var(--dur-slow) var(--ease-spring),
+    filter var(--dur-base) var(--ease-spring);
+  will-change: transform;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .45),
+    0 8px 24px var(--accent-glow),
+    0 4px 14px var(--shadow-soft);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cos-mgr-optimize-btn:active{
+  transform: scale(0.92);
+  filter: brightness(1.12);
+}
+
+.cos-mgr-optimize-btn.scanning{
+  background: linear-gradient(135deg, #78b4ff, #3d8bff);
+  pointer-events: none;
+  animation: mgrBtnPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes mgrBtnPulse{
+  0%, 100%{ box-shadow: inset 0 1px 1px rgba(255,255,255,.45), 0 8px 24px rgba(61,139,255,.35), 0 4px 14px var(--shadow-soft); }
+  50%{ box-shadow: inset 0 1px 1px rgba(255,255,255,.55), 0 8px 32px rgba(61,139,255,.65), 0 4px 14px var(--shadow-soft); }
+}
+
+.cos-mgr-optimize-btn.done{
+  background: linear-gradient(135deg, #00B87C, #34c759);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .45),
+    0 8px 24px rgba(0, 184, 124, .55),
+    0 4px 14px var(--shadow-soft);
+}
+
+/* ============================================================
+   СЕТКА ИНСТРУМЕНТОВ 2×2
+   ============================================================ */
+.cos-mgr-tools{
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.cos-mgr-tool{
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  cursor: pointer;
+  min-height: 116px;
+  transition:
+    transform var(--dur-base) var(--ease-spring),
+    box-shadow var(--dur-base) var(--ease-spring);
+  will-change: transform;
+}
+
+.cos-mgr-tool:active{
+  transform: scale(0.96);
+}
+
+.cos-mgr-tool-icon{
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #fff;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .45),
+    0 4px 12px var(--shadow-soft);
+}
+
+.cos-mgr-tool-icon svg{
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cos-mgr-tool-info{
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+}
+
+.cos-mgr-tool-title{
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.25;
+  margin-bottom: 4px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cos-mgr-tool-sub{
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  letter-spacing: 0.2px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ============================================================
+   ТЁМНАЯ / СВЕТЛАЯ ТЕМА
+   ============================================================ */
+body.light .cos-mgr-ring{
+  background: rgba(255, 255, 255, .55);
+}
+
+body.light .cos-mgr-tool-icon{
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .65),
+    0 4px 12px rgba(0, 0, 0, .08);
+}
+
+/* ============================================================
+   АДАПТИВ
+   ============================================================ */
+@media (max-width: 360px){
+  .cos-manager-scroll{
+    padding: 48px 14px 80px;
+  }
+  .cos-mgr-ring{
+    width: 190px;
+    height: 190px;
+  }
+  .cos-mgr-score{
+    font-size: 54px;
+  }
+  .cos-mgr-label{
+    font-size: 11px;
+    max-width: 130px;
+  }
+  .cos-mgr-optimize-btn{
+    padding: 12px 26px;
+    font-size: 14px;
+  }
+  .cos-mgr-tool{
+    padding: 12px;
+    min-height: 100px;
+    gap: 10px;
+  }
+  .cos-mgr-tool-icon{
+    width: 36px;
+    height: 36px;
+  }
+  .cos-mgr-tool-icon svg{
+    width: 18px;
+    height: 18px;
+  }
+  .cos-mgr-tool-title{
+    font-size: 12px;
+  }
+  .cos-mgr-tool-sub{
+    font-size: 10.5px;
+  }
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce){
+  .cos-mgr-ring,
+  .cos-mgr-ring-progress,
+  .cos-mgr-ring-glow,
+  .cos-mgr-ring-wave,
+  .cos-mgr-optimize-btn,
+  .cos-mgr-tool,
+  .cos-mgr-score,
+  .cos-mgr-label{
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  .cos-mgr-ring.scanning,
+  .cos-mgr-optimize-btn.scanning{
+    animation: none !important;
+  }
+}
