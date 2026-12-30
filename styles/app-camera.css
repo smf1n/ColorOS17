@@ -1,0 +1,607 @@
+/* ============================================================
+   ColorOS 17 · App · Camera
+   Видоискатель, сцена (закат + горы), сетка 3×3, жёлтый фокус,
+   зум-капсулы, режимы, затвор с двойным контуром, миниатюра,
+   переключатель камеры, countdown-таймер, вспышка.
+   ============================================================ */
+
+/* ============================================================
+   КОРНЕВОЙ КОНТЕЙНЕР
+   ============================================================ */
+.cos-camera-root{
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  color: #fff;
+  overflow: hidden;
+  font-family: inherit;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ============================================================
+   ВИДОИСКАТЕЛЬ
+   ============================================================ */
+.cos-cam-viewfinder{
+  position: relative;
+  flex: 0 0 auto;
+  margin: 56px 12px 0;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #111;
+  height: 62%;
+  transition: height var(--dur-slow) var(--ease-spring);
+  cursor: crosshair;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .08),
+    0 8px 32px rgba(0, 0, 0, .45);
+  will-change: height;
+}
+
+/* Форматы */
+.cos-cam-viewfinder[data-format="4:3"]{
+  height: 62%;
+}
+.cos-cam-viewfinder[data-format="16:9"]{
+  height: 50%;
+}
+.cos-cam-viewfinder[data-format="full"]{
+  height: 74%;
+}
+
+/* Вспышка при съёмке */
+.cos-cam-viewfinder.flash::after{
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0.6;
+  pointer-events: none;
+  animation: camViewfinderFlash 150ms ease-out;
+}
+
+@keyframes camViewfinderFlash{
+  0%{ opacity: 0.85; }
+  100%{ opacity: 0; }
+}
+
+/* ============================================================
+   СЦЕНА — CSS-закат над горами
+   ============================================================ */
+.cos-cam-scene{
+  position: absolute;
+  inset: -20px;
+  display: block;
+  will-change: transform;
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+
+.cos-cam-sky{
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #1e3a5f 0%,
+    #2d5a8c 30%,
+    #6b8bb5 55%,
+    #e8b89a 80%,
+    #d4a58c 100%
+  );
+}
+
+.cos-cam-sun{
+  position: absolute;
+  top: 55%;
+  right: 20%;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 220, 150, .95) 0%,
+    rgba(255, 180, 100, .65) 40%,
+    rgba(255, 140, 80, 0) 75%
+  );
+  filter: blur(2px);
+  animation: camSunGlow 4s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+@keyframes camSunGlow{
+  0%, 100%{
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  50%{
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+/* Горы (два слоя) */
+.cos-cam-mountains{
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: 0;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.cos-cam-mountains-back{
+  height: 55%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cpath d='M0,180 L60,110 L110,150 L160,90 L220,140 L280,100 L340,145 L400,120 L400,300 L0,300 Z' fill='%232a4a6a'/%3E%3C/svg%3E");
+  opacity: 0.95;
+}
+
+.cos-cam-mountains-front{
+  height: 42%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cpath d='M0,240 L70,200 L130,225 L190,190 L250,220 L310,195 L370,225 L400,210 L400,300 L0,300 Z' fill='%230a1825'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   СЕТКА КОМПОЗИЦИИ 3×3
+   ============================================================ */
+.cos-cam-grid{
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.cos-cam-grid-line{
+  position: absolute;
+  background: rgba(255, 255, 255, .25);
+}
+
+.cos-cam-grid-v1{ left: 33.333%; top: 0; bottom: 0; width: 1px; }
+.cos-cam-grid-v2{ left: 66.666%; top: 0; bottom: 0; width: 1px; }
+.cos-cam-grid-h1{ top: 33.333%; left: 0; right: 0; height: 1px; }
+.cos-cam-grid-h2{ top: 66.666%; left: 0; right: 0; height: 1px; }
+
+/* ============================================================
+   ЖЁЛТЫЙ КВАДРАТ ФОКУСА
+   ============================================================ */
+.cos-cam-focus{
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  border: 2px solid #ffcc00;
+  border-radius: 4px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 6;
+  box-shadow:
+    0 0 12px rgba(255, 204, 0, .55),
+    inset 0 0 8px rgba(255, 204, 0, .15);
+  transition:
+    left 260ms cubic-bezier(.22,1,.36,1),
+    top 260ms cubic-bezier(.22,1,.36,1);
+  will-change: left, top;
+}
+
+.cos-cam-focus.pulse{
+  animation: camFocusPulse 500ms cubic-bezier(.34,1.56,.64,1);
+}
+
+@keyframes camFocusPulse{
+  0%{ transform: translate(-50%, -50%) scale(1.4); opacity: 0.5; }
+  60%{ transform: translate(-50%, -50%) scale(0.95); opacity: 1; }
+  100%{ transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+/* ============================================================
+   ВЕРХНЯЯ ПАНЕЛЬ ИНСТРУМЕНТОВ
+   ============================================================ */
+.cos-cam-topbar{
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(20, 22, 28, .55);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, .12);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .20),
+    0 4px 14px rgba(0, 0, 0, .45);
+  z-index: 20;
+}
+
+.cos-cam-tool{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, .70);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-spring),
+    color var(--dur-fast) var(--ease-spring),
+    transform var(--dur-fast) var(--ease-bounce);
+  will-change: transform;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cos-cam-tool:active{ transform: scale(0.92); }
+
+.cos-cam-tool[data-active="true"]{
+  background: rgba(255, 204, 0, .18);
+  color: #ffcc00;
+  box-shadow: inset 0 0 0 1px rgba(255, 204, 0, .35);
+}
+
+.cos-cam-tool svg{
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cos-cam-tool-text{
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+
+.cos-cam-tool-label{
+  font-size: 11px;
+}
+
+/* ============================================================
+   ЗУМ-КАПСУЛЫ
+   ============================================================ */
+.cos-cam-zooms{
+  position: absolute;
+  top: 74px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(20, 22, 28, .50);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, .10);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .18),
+    0 4px 14px rgba(0, 0, 0, .45);
+  z-index: 15;
+}
+
+.cos-cam-zoom{
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, .70);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--dur-base) var(--ease-spring),
+    color var(--dur-base) var(--ease-spring),
+    transform var(--dur-base) var(--ease-bounce);
+  will-change: transform;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cos-cam-zoom:active{ transform: scale(0.88); }
+
+.cos-cam-zoom.active{
+  background: #ffcc00;
+  color: #1a1d22;
+  box-shadow: 0 0 12px rgba(255, 204, 0, .55);
+}
+
+/* ============================================================
+   РЕЖИМЫ (горизонтальный скролл)
+   ============================================================ */
+.cos-cam-modes{
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 168px;
+  display: flex;
+  gap: 6px;
+  padding: 10px 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  justify-content: center;
+  z-index: 15;
+}
+
+.cos-cam-modes::-webkit-scrollbar{ display: none; }
+
+.cos-cam-mode{
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, .65);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+  white-space: nowrap;
+  transition:
+    color var(--dur-base) var(--ease-spring),
+    transform var(--dur-base) var(--ease-bounce);
+  will-change: transform;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cos-cam-mode:active{ transform: scale(0.92); }
+
+.cos-cam-mode.active{
+  color: #ffcc00;
+}
+
+.cos-cam-mode.active::after{
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffcc00;
+  transform: translateX(-50%);
+  box-shadow: 0 0 6px rgba(255, 204, 0, .85);
+}
+
+/* ============================================================
+   НИЖНИЙ БЛОК: МИНИАТЮРА / ЗАТВОР / ПЕРЕКЛЮЧАТЕЛЬ
+   ============================================================ */
+.cos-cam-bottom{
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 28px;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.cos-cam-bottom > *{
+  pointer-events: auto;
+}
+
+/* Миниатюра последнего фото */
+.cos-cam-thumb{
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, .35);
+  background: rgba(255, 255, 255, .08);
+  overflow: hidden;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition: transform var(--dur-base) var(--ease-bounce);
+  will-change: transform;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .20),
+    0 4px 12px rgba(0, 0, 0, .35);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cos-cam-thumb:active{ transform: scale(0.86); }
+
+.cos-cam-thumb.has-photo{
+  border-color: rgba(255, 204, 0, .55);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .20),
+    0 4px 12px rgba(0, 0, 0, .35),
+    0 0 16px rgba(255, 204, 0, .45);
+}
+
+.cos-cam-thumb img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Кнопка затвора с двойным контуром */
+.cos-cam-shutter{
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition:
+    transform var(--dur-fast) var(--ease-bounce),
+    box-shadow var(--dur-base) var(--ease-spring);
+  will-change: transform;
+  box-shadow:
+    0 0 0 2px rgba(0, 0, 0, .20),
+    0 6px 20px rgba(0, 0, 0, .45);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cos-cam-shutter-inner{
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #fff;
+  transition:
+    transform var(--dur-fast) var(--ease-bounce),
+    background var(--dur-base) var(--ease-spring);
+}
+
+.cos-cam-shutter:active,
+.cos-cam-shutter.pressed{
+  transform: scale(0.92);
+}
+
+.cos-cam-shutter:active .cos-cam-shutter-inner,
+.cos-cam-shutter.pressed .cos-cam-shutter-inner{
+  transform: scale(0.86);
+  background: #e0e0e0;
+}
+
+/* Переключатель камеры */
+.cos-cam-switch{
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, .12);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition:
+    transform var(--dur-base) var(--ease-bounce),
+    background var(--dur-base) var(--ease-spring);
+  will-change: transform;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .20),
+    0 4px 12px rgba(0, 0, 0, .35);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cos-cam-switch:active{ transform: scale(0.86); }
+
+.cos-cam-switch svg{
+  width: 24px;
+  height: 24px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur-slow) var(--ease-spring);
+}
+
+.cos-cam-switch.spinning svg{
+  transform: rotate(180deg);
+}
+
+/* ============================================================
+   COUNTDOWN (таймер съёмки)
+   ============================================================ */
+.cos-cam-countdown{
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 84px;
+  font-weight: 200;
+  color: #fff;
+  text-shadow:
+    0 4px 40px rgba(0, 0, 0, .55),
+    0 2px 8px rgba(0, 0, 0, .45);
+  z-index: 100;
+  pointer-events: none;
+  background: rgba(0, 0, 0, .25);
+  border-radius: 24px;
+  animation: camCountdownPop 900ms cubic-bezier(.34,1.56,.64,1);
+  will-change: transform, opacity;
+}
+
+@keyframes camCountdownPop{
+  0%{ transform: scale(0.4); opacity: 0; }
+  40%{ transform: scale(1.1); opacity: 1; }
+  100%{ transform: scale(1); opacity: 1; }
+}
+
+/* ============================================================
+   АДАПТИВ ПОД МАЛЕНЬКИЕ ЭКРАНЫ
+   ============================================================ */
+@media (max-width: 360px){
+  .cos-cam-viewfinder{
+    margin: 52px 8px 0;
+  }
+  .cos-cam-zooms{
+    top: 68px;
+  }
+  .cos-cam-zoom{
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+  .cos-cam-mode{
+    padding: 7px 13px;
+    font-size: 11.5px;
+  }
+  .cos-cam-shutter{
+    width: 74px;
+    height: 74px;
+  }
+  .cos-cam-shutter-inner{
+    width: 56px;
+    height: 56px;
+  }
+  .cos-cam-thumb,
+  .cos-cam-switch{
+    width: 48px;
+    height: 48px;
+  }
+  .cos-cam-tool{
+    padding: 5px 8px;
+    font-size: 10.5px;
+  }
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce){
+  .cos-cam-viewfinder,
+  .cos-cam-scene,
+  .cos-cam-focus,
+  .cos-cam-tool,
+  .cos-cam-zoom,
+  .cos-cam-mode,
+  .cos-cam-thumb,
+  .cos-cam-shutter,
+  .cos-cam-shutter-inner,
+  .cos-cam-switch,
+  .cos-cam-switch svg{
+    transition-duration: 0.01ms !important;
+  }
+  .cos-cam-sun{
+    animation: none;
+  }
+  .cos-cam-countdown{
+    animation: none;
+  }
+}
