@@ -1,0 +1,283 @@
+/* ============================================================
+   ColorOS 17 · Notifications Panel
+   Список уведомлений, карточки, свайп, пустое состояние,
+   пружинные анимации.
+   ============================================================ */
+
+/* ============================================================
+   ПАНЕЛЬ УВЕДОМЛЕНИЙ
+   ============================================================ */
+.cc-panel-notifs{
+  padding-top: max(56px, env(safe-area-inset-top));
+}
+
+.cc-header-notifs{
+  margin-bottom: 18px;
+}
+
+.cc-header-notifs .cc-time{
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+}
+
+/* ============================================================
+   СПИСОК
+   ============================================================ */
+.cc-notif-list{
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 20px;
+  flex: 1;
+}
+
+/* ============================================================
+   КАРТОЧКА УВЕДОМЛЕНИЯ
+   ============================================================ */
+.cc-notif{
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, .14);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 1px var(--glass-inset),
+    0 6px 20px var(--shadow-soft);
+  color: var(--text-primary);
+  cursor: grab;
+  touch-action: pan-y;
+  will-change: transform, opacity;
+  transition:
+    transform var(--dur-base) var(--ease-spring),
+    opacity var(--dur-base) var(--ease-spring),
+    background var(--dur-base) var(--ease-spring);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cc-notif:active{ cursor: grabbing; }
+
+.cc-notif.dismissed{
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Иконка */
+.cc-notif-icon{
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #fff;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .45),
+    0 4px 12px var(--shadow-soft);
+}
+
+.cc-notif-icon svg{
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Тело */
+.cc-notif-body{
+  flex: 1;
+  min-width: 0;
+}
+
+.cc-notif-title{
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.25;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cc-notif-text{
+  font-size: 12px;
+  color: var(--text-secondary);
+  opacity: 0.85;
+  margin-top: 3px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cc-notif-time{
+  font-size: 10.5px;
+  color: var(--text-tertiary);
+  margin-top: 5px;
+  letter-spacing: 0.2px;
+  opacity: 0.7;
+}
+
+/* ============================================================
+   ПУСТОЕ СОСТОЯНИЕ
+   ============================================================ */
+.cc-notif-empty{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 60px 24px;
+  flex: 1;
+  color: var(--text-tertiary);
+  gap: 12px;
+  animation: ccNotifEmptyFade var(--dur-slow) var(--ease-spring);
+}
+
+@keyframes ccNotifEmptyFade{
+  from{ opacity: 0; transform: translateY(8px); }
+  to{ opacity: 1; transform: translateY(0); }
+}
+
+.cc-notif-empty-icon{
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .08);
+  display: grid;
+  place-items: center;
+  color: var(--text-tertiary);
+  opacity: 0.55;
+}
+
+.cc-notif-empty-icon svg{
+  width: 40px;
+  height: 40px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cc-notif-empty-title{
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  letter-spacing: 0.2px;
+}
+
+.cc-notif-empty-sub{
+  font-size: 12px;
+  color: var(--text-tertiary);
+  opacity: 0.75;
+  max-width: 240px;
+  line-height: 1.4;
+}
+
+/* ============================================================
+   КНОПКА «ОЧИСТИТЬ ВСЕ»
+   ============================================================ */
+.cc-header-notifs .cc-icon-btn-text{
+  background: rgba(255, 255, 255, .12);
+  color: var(--text-primary);
+  transition:
+    background var(--dur-base) var(--ease-spring),
+    opacity var(--dur-base) var(--ease-spring),
+    transform var(--dur-base) var(--ease-bounce);
+}
+
+.cc-header-notifs .cc-icon-btn-text:active{
+  transform: scale(0.92);
+  background: rgba(255, 255, 255, .22);
+}
+
+/* ============================================================
+   ТЁМНАЯ / СВЕТЛАЯ ТЕМА
+   ============================================================ */
+body.light .cc-notif{
+  background: rgba(255, 255, 255, .55);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .75),
+    0 6px 20px rgba(0, 0, 0, .08);
+}
+
+body.light .cc-notif-empty-icon{
+  background: rgba(0, 0, 0, .05);
+}
+
+/* ============================================================
+   UNIFIED — уведомления внутри unified-режима
+   ============================================================ */
+.cc-unified-notifs .cc-notif{
+  /* Те же стили, что и в split — ничего не меняем */
+}
+
+/* ============================================================
+   АДАПТИВ
+   ============================================================ */
+@media (max-width: 360px){
+  .cc-notif{
+    padding: 12px 14px;
+    border-radius: 20px;
+    gap: 10px;
+  }
+  .cc-notif-icon{
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  .cc-notif-icon svg{
+    width: 16px;
+    height: 16px;
+  }
+  .cc-notif-title{
+    font-size: 12.5px;
+  }
+  .cc-notif-text{
+    font-size: 11.5px;
+  }
+  .cc-notif-time{
+    font-size: 10px;
+  }
+  .cc-notif-empty{
+    padding: 40px 16px;
+  }
+  .cc-notif-empty-icon{
+    width: 64px;
+    height: 64px;
+  }
+  .cc-notif-empty-icon svg{
+    width: 32px;
+    height: 32px;
+  }
+  .cc-notif-empty-title{
+    font-size: 14px;
+  }
+  .cc-notif-empty-sub{
+    font-size: 11.5px;
+  }
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce){
+  .cc-notif,
+  .cc-notif-empty,
+  .cc-header-notifs .cc-icon-btn-text{
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
