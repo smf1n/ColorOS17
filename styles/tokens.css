@@ -1,0 +1,215 @@
+/* ============================================================
+   ColorOS 17 · Design Tokens
+   Living Flow Design — Liquid Glass + Contour Glow
+   Optimized for 120 Hz LTPO displays
+   ============================================================ */
+
+:root{
+  /* ---------- Physics ---------- */
+  --ease-spring: cubic-bezier(.22, 1, .36, 1);
+  --ease-bounce: cubic-bezier(.34, 1.56, .64, 1);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-in: cubic-bezier(.7, 0, .84, 0);
+
+  /* ---------- Durations ----------
+     Короткие, чтобы на 120 Гц анимация не выглядела «вязкой». */
+  --dur-instant: 80ms;
+  --dur-fast: 180ms;
+  --dur-base: 320ms;
+  --dur-slow: 520ms;
+  --dur-shade: 600ms;
+  --dur-screen: 550ms;
+
+  /* ---------- GPU helpers ---------- */
+  --gpu: translateZ(0);
+  --gpu-3d: translate3d(0, 0, 0);
+
+  /* ---------- Geometry ---------- */
+  --radius-card: 28px;
+  --radius-tile: 26px;
+  --radius-icon: 20px;
+  --radius-pill: 9999px;
+
+  /* ---------- Accent ---------- */
+  --accent: #1E6BFF;
+  --accent-rgb: 30, 107, 255;
+  --accent-glow: rgba(30, 107, 255, .35);
+  --cc-accent: #1E6BFF;
+
+  /* ---------- Glass · Dark (default) ---------- */
+  --glass-bg: rgba(255, 255, 255, .10);
+  --glass-bg-strong: rgba(255, 255, 255, .16);
+  --glass-border: rgba(255, 255, 255, .14);
+  --glass-inset: rgba(255, 255, 255, .18);
+  --glass-blur: blur(24px) saturate(180%);
+
+  /* ---------- Surfaces ---------- */
+  --surface-1: rgba(255, 255, 255, .06);
+  --surface-2: rgba(255, 255, 255, .10);
+  --surface-3: rgba(255, 255, 255, .14);
+
+  /* ---------- Text ---------- */
+  --text-primary: #f2f4f8;
+  --text-secondary: rgba(242, 244, 248, .66);
+  --text-tertiary: rgba(242, 244, 248, .42);
+
+  /* ---------- Shadows ---------- */
+  --shadow-soft: rgba(0, 0, 0, .35);
+  --shadow-strong: rgba(0, 0, 0, .60);
+  --shadow-inset: inset 0 1px 1px rgba(255, 255, 255, .55);
+
+  /* ---------- Scrim ---------- */
+  --scrim-bg: rgba(12, 15, 22, .42);
+  --scrim-blur: blur(40px) saturate(190%);
+
+  /* ---------- Status ---------- */
+  --color-success: #00B87C;
+  --color-warning: #FF9F0A;
+  --color-danger: #FF3B30;
+  --color-info: #4A90E2;
+
+  /* ---------- Wallpaper ---------- */
+  --wallpaper-sky: linear-gradient(
+    180deg,
+    #1e3a5f 0%,
+    #2d5a8c 30%,
+    #6b8bb5 60%,
+    #e8b89a 85%,
+    #d4a58c 100%
+  );
+
+  /* ---------- Outer app background ---------- */
+  --outer-bg: #0a0e1a;
+}
+
+/* ============================================================
+   LIGHT THEME
+   ============================================================ */
+body.light{
+  --glass-bg: rgba(255, 255, 255, .45);
+  --glass-bg-strong: rgba(255, 255, 255, .62);
+  --glass-border: rgba(255, 255, 255, .65);
+  --glass-inset: rgba(255, 255, 255, .75);
+
+  --surface-1: rgba(255, 255, 255, .35);
+  --surface-2: rgba(255, 255, 255, .50);
+  --surface-3: rgba(255, 255, 255, .62);
+
+  --text-primary: #1a1d22;
+  --text-secondary: rgba(26, 29, 34, .62);
+  --text-tertiary: rgba(26, 29, 34, .42);
+
+  --shadow-soft: rgba(0, 0, 0, .12);
+  --shadow-strong: rgba(0, 0, 0, .20);
+  --shadow-inset: inset 0 1px 1px rgba(255, 255, 255, .75);
+
+  --scrim-bg: rgba(240, 242, 248, .30);
+
+  --outer-bg: #e8ecf3;
+}
+
+/* ============================================================
+   DARK THEME (explicit toggle)
+   ============================================================ */
+body.dark{
+  --glass-bg: rgba(25, 28, 34, .55);
+  --glass-bg-strong: rgba(25, 28, 34, .72);
+  --glass-border: rgba(255, 255, 255, .14);
+  --glass-inset: rgba(255, 255, 255, .18);
+
+  --surface-1: rgba(255, 255, 255, .06);
+  --surface-2: rgba(255, 255, 255, .10);
+  --surface-3: rgba(255, 255, 255, .14);
+
+  --text-primary: #f2f4f8;
+  --text-secondary: rgba(242, 244, 248, .66);
+  --text-tertiary: rgba(242, 244, 248, .42);
+
+  --shadow-soft: rgba(0, 0, 0, .45);
+  --shadow-strong: rgba(0, 0, 0, .65);
+  --shadow-inset: inset 0 1px 1px rgba(255, 255, 255, .18);
+
+  --scrim-bg: rgba(10, 12, 18, .35);
+
+  --outer-bg: #0a0c12;
+}
+
+/* ============================================================
+   GLOBAL RESET + PERFORMANCE
+   ============================================================ */
+*,
+*::before,
+*::after{
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+html,
+body{
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--text-primary);
+  user-select: none;
+  -webkit-user-select: none;
+  text-rendering: optimizeSpeed;
+  -webkit-font-smoothing: antialiased;
+}
+
+body{
+  background: var(--outer-bg);
+  transition: background-color var(--dur-slow) var(--ease-spring);
+}
+
+/* ============================================================
+   GPU HINTS — только для реально анимируемых элементов
+   ============================================================ */
+.screen,
+.cc-module,
+.cc-shade,
+.cc-panel,
+.floating-nav,
+.app-icon,
+.tile,
+.cc-tile,
+.cc-capsule,
+.cc-media,
+.cc-slider,
+.notif-card,
+.popup-card,
+.fluid-island{
+  will-change: transform, opacity;
+  transform: translateZ(0);
+}
+
+/* Снимается JS-ом после завершения анимации */
+.will-idle{
+  will-change: auto;
+  transform: none;
+}
+
+/* ============================================================
+   ACCESSIBILITY
+   ============================================================ */
+@media (prefers-reduced-motion: reduce){
+  *,
+  *::before,
+  *::after{
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+.hidden{ display: none !important; }
+.no-pointer{ pointer-events: none !important; }
+.gpu{ transform: translateZ(0); }
