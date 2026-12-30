@@ -1,0 +1,402 @@
+/* ============================================================
+   ColorOS 17 · Popups
+   Мини-окна (Wi-Fi, Bluetooth, Mobile) и Power menu.
+   ============================================================ */
+
+/* ============================================================
+   БАЗОВОЕ МОДАЛЬНОЕ ОКНО
+   ============================================================ */
+.cc-popup{
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 500;
+  background: rgba(0, 0, 0, .35);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-spring);
+}
+
+.cc-popup.open{
+  display: flex;
+  opacity: 1;
+}
+
+.cc-popup-card{
+  width: 100%;
+  max-width: 340px;
+  padding: 20px;
+  border-radius: 32px;
+  background: rgba(20, 24, 32, .78);
+  backdrop-filter: blur(45px) saturate(190%);
+  -webkit-backdrop-filter: blur(45px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, .18);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .22),
+    0 20px 60px rgba(0, 0, 0, .55);
+  color: #f2f4f8;
+  transform: scale(.86);
+  opacity: 0;
+  transition:
+    transform var(--dur-slow) var(--ease-bounce),
+    opacity var(--dur-base) var(--ease-spring);
+  will-change: transform, opacity;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.cc-popup.open .cc-popup-card{
+  transform: scale(1);
+  opacity: 1;
+}
+
+.cc-popup-header{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+
+.cc-popup-title{
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.cc-popup-close{
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .10);
+  border: none;
+  color: #f2f4f8;
+  font-size: 14px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition:
+    transform var(--dur-fast) var(--ease-bounce),
+    background var(--dur-fast) var(--ease-spring);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cc-popup-close:active{
+  transform: scale(0.86);
+  background: rgba(255, 255, 255, .20);
+}
+
+.cc-popup-body{
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  flex: 1;
+  padding-right: 2px;
+}
+
+.cc-popup-body::-webkit-scrollbar{ display: none; }
+
+/* ============================================================
+   СПИСОК СЕТЕЙ / УСТРОЙСТВ / ОПЕРАТОРОВ
+   ============================================================ */
+.cc-popup-item{
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .10);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition:
+    background var(--dur-base) var(--ease-spring),
+    border-color var(--dur-base) var(--ease-spring),
+    transform var(--dur-fast) var(--ease-bounce);
+  will-change: transform;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cc-popup-item:active{
+  transform: scale(0.97);
+  background: rgba(255, 255, 255, .14);
+}
+
+.cc-popup-item.active{
+  background: rgba(30, 107, 255, .24);
+  border-color: rgba(30, 107, 255, .45);
+  box-shadow: 0 0 12px rgba(30, 107, 255, .30);
+}
+
+.cc-popup-item-icon{
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .10);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #f2f4f8;
+}
+
+.cc-popup-item-icon svg{
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cc-popup-item.active .cc-popup-item-icon{
+  background: rgba(30, 107, 255, .35);
+}
+
+.cc-popup-item-text{
+  flex: 1;
+  min-width: 0;
+}
+
+.cc-popup-item-title{
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cc-popup-item-sub{
+  font-size: 10.5px;
+  opacity: 0.6;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+.cc-popup-item-check{
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.cc-popup-item-check svg{
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ============================================================
+   КНОПКА «ГОТОВО»
+   ============================================================ */
+.cc-popup-done{
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--accent);
+  border: none;
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease-bounce),
+    filter var(--dur-fast) var(--ease-spring);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .35),
+    0 4px 16px var(--accent-glow);
+  -webkit-user-select: none;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.cc-popup-done:active{
+  transform: scale(0.95);
+  filter: brightness(1.12);
+}
+
+/* ============================================================
+   POWER MENU
+   ============================================================ */
+.cc-power{
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, .80);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  z-index: 600;
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-spring);
+}
+
+.cc-power.open{
+  display: flex;
+  opacity: 1;
+}
+
+.cc-power-slider{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: scale(0.92);
+  transition: transform var(--dur-slow) var(--ease-bounce);
+}
+
+.cc-power.open .cc-power-slider{
+  transform: scale(1);
+}
+
+.cc-power-track{
+  width: 80px;
+  height: 280px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .16);
+  position: relative;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .22),
+    0 12px 40px rgba(0, 0, 0, .45);
+  touch-action: none;
+}
+
+.cc-power-knob{
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3d8bff, #1E6BFF);
+  transform: translate(-50%, -50%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .45),
+    0 0 24px var(--accent-glow),
+    0 6px 20px rgba(0, 0, 0, .45);
+  cursor: grab;
+  transition:
+    transform var(--dur-fast) var(--ease-bounce),
+    box-shadow var(--dur-base) var(--ease-spring);
+  will-change: transform;
+  -webkit-user-select: none;
+  user-select: none;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+
+.cc-power-knob:active{
+  cursor: grabbing;
+  transform: translate(-50%, -50%) scale(1.05);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .55),
+    0 0 32px var(--accent-glow),
+    0 8px 24px rgba(0, 0, 0, .55);
+}
+
+.cc-power-knob svg{
+  width: 26px;
+  height: 26px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cc-power-label{
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, .75);
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cc-power-label.top{ top: -26px; }
+.cc-power-label.bottom{ bottom: -26px; }
+
+/* Тёмная / светлая тема */
+body.light .cc-popup{
+  background: rgba(255, 255, 255, .50);
+}
+
+body.light .cc-popup-card{
+  background: rgba(255, 255, 255, .85);
+  color: #1a1d22;
+  border-color: rgba(255, 255, 255, .55);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .75),
+    0 20px 60px rgba(0, 0, 0, .35);
+}
+
+body.light .cc-popup-close{
+  background: rgba(0, 0, 0, .08);
+  color: #1a1d22;
+}
+
+body.light .cc-popup-item{
+  background: rgba(0, 0, 0, .04);
+  border-color: rgba(0, 0, 0, .06);
+}
+
+body.light .cc-popup-item:active{
+  background: rgba(0, 0, 0, .08);
+}
+
+body.light .cc-popup-item-icon{
+  background: rgba(0, 0, 0, .06);
+  color: #1a1d22;
+}
+
+/* Адаптив */
+@media (max-width: 360px){
+  .cc-popup{ padding: 16px; }
+  .cc-popup-card{ padding: 16px; border-radius: 28px; }
+  .cc-popup-title{ font-size: 15px; }
+  .cc-popup-item{ padding: 10px 12px; border-radius: 14px; gap: 10px; }
+  .cc-popup-item-icon{ width: 28px; height: 28px; }
+  .cc-popup-item-title{ font-size: 12px; }
+  .cc-popup-item-sub{ font-size: 10px; }
+  .cc-power-track{ width: 72px; height: 250px; }
+  .cc-power-knob{ width: 56px; height: 56px; }
+  .cc-power-knob svg{ width: 22px; height: 22px; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce){
+  .cc-popup,
+  .cc-popup-card,
+  .cc-popup-close,
+  .cc-popup-item,
+  .cc-popup-done,
+  .cc-power,
+  .cc-power-slider,
+  .cc-power-knob{
+    transition-duration: 0.01ms !important;
+  }
+}
