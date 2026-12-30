@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0e1a">
+  <meta name="color-scheme" content="dark light">
+  <title>ColorOS 17 · Find X9 Ultra</title>
+
+  <!-- Styles: tokens first, then modules -->
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/shell.css">
+  <link rel="stylesheet" href="styles/home.css">
+  <link rel="stylesheet" href="styles/apps.css">
+  <link rel="stylesheet" href="styles/app-settings.css">
+  <link rel="stylesheet" href="styles/app-camera.css">
+  <link rel="stylesheet" href="styles/app-calculator.css">
+  <link rel="stylesheet" href="styles/app-clock.css">
+  <link rel="stylesheet" href="styles/app-phone.css">
+  <link rel="stylesheet" href="styles/app-manager.css">
+  <link rel="stylesheet" href="styles/app-weather.css">
+  <link rel="stylesheet" href="styles/app-generic.css">
+  <link rel="stylesheet" href="styles/fluid-cloud.css">
+  <link rel="stylesheet" href="styles/control-center.css">
+  <link rel="stylesheet" href="styles/notifications.css">
+  <link rel="stylesheet" href="styles/popups.css">
+  <link rel="stylesheet" href="styles/edit-studio.css">
+</head>
+<body class="dark">
+
+  <!-- ============================================================
+       APP ROOT
+       ============================================================ -->
+  <div id="app" class="app-root">
+
+    <!-- ---------- WALLPAPER ---------- -->
+    <div id="wallpaper" class="wallpaper">
+      <div class="wallpaper-sky"></div>
+      <canvas id="rainCanvas" class="wallpaper-rain"></canvas>
+      <div class="wallpaper-mountains">
+        <svg viewBox="0 0 390 300" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="mountainBack" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2a4a6a"/>
+              <stop offset="100%" stop-color="#1a3050"/>
+            </linearGradient>
+            <linearGradient id="mountainMid" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1e3a55"/>
+              <stop offset="100%" stop-color="#12283d"/>
+            </linearGradient>
+            <linearGradient id="mountainFront" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#142a3d"/>
+              <stop offset="100%" stop-color="#0a1825"/>
+            </linearGradient>
+          </defs>
+          <path d="M0,180 L60,110 L110,150 L160,90 L220,140 L280,100 L340,145 L390,120 L390,300 L0,300 Z" fill="url(#mountainBack)"/>
+          <path d="M0,210 L50,160 L100,190 L150,140 L210,180 L270,150 L330,185 L390,160 L390,300 L0,300 Z" fill="url(#mountainMid)"/>
+          <path d="M0,240 L70,200 L130,225 L190,190 L250,220 L310,195 L370,225 L390,210 L390,300 L0,300 Z" fill="url(#mountainFront)"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Foreground mountains — overlap lock clock for depth -->
+    <div id="foregroundMountains" class="foreground-mountains" aria-hidden="true">
+      <svg viewBox="0 0 390 320" preserveAspectRatio="none">
+        <path d="M0,240 L50,190 L100,220 L160,170 L220,210 L280,180 L340,215 L390,195 L390,320 L0,320 Z"
+              fill="#0a1825" opacity="0.92"/>
+      </svg>
+    </div>
+
+    <!-- ---------- FLUID CLOUD / DYNAMIC ISLAND ---------- -->
+    <div id="fluidIsland" class="fluid-island" aria-label="Fluid Cloud">
+      <div class="island-collapsed">
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+        <div class="eq-bar"></div>
+      </div>
+      <div class="island-expanded">
+        <div class="island-cover" id="islandCover">🎵</div>
+        <div class="island-info">
+          <div class="island-title" id="islandTitle">Midnight City</div>
+          <div class="island-artist" id="islandArtist">M83</div>
+          <div class="island-progress"><i id="islandProgress"></i></div>
+        </div>
+        <div class="island-controls">
+          <button class="island-ctrl" id="islandPlay" aria-label="Play/Pause">⏸</button>
+          <button class="island-ctrl" id="islandNext" aria-label="Next">⏭</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- SCREENS ---------- -->
+    <div id="screensContainer" class="screens-container">
+
+      <!-- Lock Screen -->
+      <section id="lockScreen" class="screen" data-screen="lock"></section>
+
+      <!-- Home Screen -->
+      <section id="homeScreen" class="screen hidden-below" data-screen="home"></section>
+
+      <!-- Control Center / Shade -->
+      <section id="shadeScreen" class="screen hidden-below" data-screen="shade"></section>
+
+    </div>
+
+    <!-- ---------- CONTROL CENTER MODULE ---------- -->
+    <div id="ccModule" class="cc-module">
+
+      <div id="ccScrim" class="cc-scrim"></div>
+
+      <div id="ccShade" class="cc-shade">
+
+        <div id="ccSplit" class="cc-split">
+
+          <section id="ccControls" class="cc-panel cc-panel-controls"></section>
+
+          <section id="ccNotifs" class="cc-panel cc-panel-notifs"></section>
+
+        </div>
+
+        <div id="ccUnified" class="cc-unified" style="display:none">
+          <div id="ccUnifiedControls" class="cc-unified-controls"></div>
+          <div id="ccUnifiedNotifs" class="cc-unified-notifs"></div>
+        </div>
+
+      </div>
+
+      <!-- Popups -->
+      <div id="ccPopup" class="cc-popup">
+        <div id="ccPopupCard" class="cc-popup-card">
+          <div class="cc-popup-header">
+            <span id="ccPopupTitle" class="cc-popup-title"></span>
+            <button id="ccPopupClose" class="cc-popup-close" aria-label="Закрыть">✕</button>
+          </div>
+          <div id="ccPopupBody" class="cc-popup-body"></div>
+        </div>
+      </div>
+
+      <!-- Power Menu -->
+      <div id="ccPower" class="cc-power">
+        <div id="ccPowerSlider" class="cc-power-slider">
+          <div class="cc-power-track">
+            <div class="cc-power-label top">Перезагрузка</div>
+            <div class="cc-power-label bottom">Выключение</div>
+            <div id="ccPowerKnob" class="cc-power-knob"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ---------- APP MODAL ---------- -->
+    <div id="appModal" class="app-modal">
+      <div id="appModalRoot" class="app-modal-root"></div>
+    </div>
+
+    <!-- ---------- FOLDER MODAL ---------- -->
+    <div id="folderModal" class="folder-modal">
+      <div id="folderModalRoot" class="folder-modal-root"></div>
+    </div>
+
+    <!-- ---------- FLASHLIGHT / SCREEN FLASH ---------- -->
+    <div id="flashlightBeam" class="flashlight-beam"></div>
+    <div id="screenFlash" class="screen-flash"></div>
+
+  </div>
+
+  <!-- ============================================================
+       SCRIPTS — modules (ES modules, type="module")
+       ============================================================ -->
+  <script type="module" src="js/main.js"></script>
+
+</body>
+</html>
