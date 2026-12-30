@@ -1,0 +1,432 @@
+/* ============================================================
+   ColorOS 17 · Edit Studio
+   Редактор кастомизации шторки: тулбар, лоток,
+   маркеры удаления/изменения размера, wobble-анимация.
+   ============================================================ */
+
+/* ============================================================
+   EDIT TOOLBAR
+   ============================================================ */
+.cc-edit-toolbar{
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, .12);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 1px var(--glass-inset),
+    0 8px 24px var(--shadow-soft);
+}
+
+.cc-edit-mode .cc-edit-toolbar{
+  display: flex;
+}
+
+.cc-edit-row{
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.cc-edit-action{
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, .10);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease-bounce),
+    background var(--dur-base) var(--ease-spring);
+  box-shadow: inset 0 1px 1px var(--glass-inset);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cc-edit-action:active{
+  transform: scale(0.94);
+  background: rgba(255, 255, 255, .18);
+}
+
+.cc-edit-action.primary{
+  background: var(--accent);
+  color: #fff;
+  border-color: transparent;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .35),
+    0 4px 16px var(--accent-glow);
+}
+
+.cc-edit-action.primary:active{
+  filter: brightness(1.12);
+}
+
+.cc-edit-label{
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.7;
+  min-width: 80px;
+  color: var(--text-secondary);
+}
+
+/* ============================================================
+   SWATCH BUTTONS (форма / подписи / компоновка)
+   ============================================================ */
+.cc-swatch-btn{
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, .10);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease-bounce),
+    background var(--dur-base) var(--ease-spring),
+    color var(--dur-base) var(--ease-spring);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cc-swatch-btn:active{
+  transform: scale(0.90);
+}
+
+.cc-swatch-btn.active{
+  background: var(--accent);
+  color: #fff;
+  border-color: transparent;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .35),
+    0 0 12px var(--accent-glow);
+}
+
+/* ============================================================
+   ЦВЕТНЫЕ ТОЧКИ АКЦЕНТА
+   ============================================================ */
+.cc-color-dot{
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .25);
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease-bounce),
+    border-color var(--dur-base) var(--ease-spring),
+    box-shadow var(--dur-base) var(--ease-spring);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cc-color-dot:active{
+  transform: scale(0.86);
+}
+
+.cc-color-dot.active{
+  border-color: #fff;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, .5),
+    0 0 12px rgba(255, 255, 255, .55);
+  transform: scale(1.05);
+}
+
+/* ============================================================
+   EDIT TRAY (лоток доступных переключателей)
+   ============================================================ */
+.cc-edit-tray{
+  display: none;
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, .10);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 1px var(--glass-inset),
+    0 8px 24px var(--shadow-soft);
+}
+
+.cc-edit-mode .cc-edit-tray{
+  display: block;
+}
+
+.cc-edit-tray-title{
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  margin-bottom: 10px;
+}
+
+.cc-edit-tray-grid{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.cc-tray-item{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid var(--glass-border);
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease-bounce),
+    background var(--dur-base) var(--ease-spring);
+  position: relative;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cc-tray-item:active{
+  transform: scale(0.92);
+  background: rgba(255, 255, 255, .12);
+}
+
+.cc-tray-item-icon{
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .16);
+  display: grid;
+  place-items: center;
+  color: var(--text-primary);
+}
+
+.cc-tray-item-icon svg{
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cc-tray-item-label{
+  font-size: 9.5px;
+  font-weight: 500;
+  text-align: center;
+  line-height: 1.1;
+  color: var(--text-secondary);
+}
+
+.cc-tray-item-add{
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #00B87C;
+  color: #fff;
+  border: none;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px rgba(0, 184, 124, .55);
+  transition: transform var(--dur-fast) var(--ease-bounce);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cc-tray-item-add:active{
+  transform: scale(0.86);
+}
+
+/* ============================================================
+   WOBBLE-АНИМАЦИЯ ПЛИТОК В EDIT-РЕЖИМЕ
+   ============================================================ */
+.cc-edit-mode .cc-tile{
+  animation: ccWobble 1.6s ease-in-out infinite;
+}
+
+.cc-edit-mode .cc-tile:nth-child(2n){ animation-delay: -0.4s; }
+.cc-edit-mode .cc-tile:nth-child(3n){ animation-delay: -0.8s; }
+.cc-edit-mode .cc-tile:nth-child(4n){ animation-delay: -0.6s; }
+
+@keyframes ccWobble{
+  0%, 100%{ transform: rotate(-1.2deg); }
+  50%{ transform: rotate(1.2deg); }
+}
+
+.cc-edit-mode .cc-tile .cc-tile-btn{
+  pointer-events: none;
+}
+
+/* Перетаскивание */
+.cc-edit-mode .cc-tile.dragging{
+  animation: none;
+  z-index: 1000;
+  transform: scale(1.06);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.cc-edit-mode .cc-tile.dragging .cc-tile-btn{
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .55),
+    0 0 24px var(--accent-glow),
+    0 8px 24px var(--shadow-soft);
+}
+
+.cc-edit-mode .cc-tile-placeholder{
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .06);
+  border: 2px dashed rgba(255, 255, 255, .20);
+  aspect-ratio: 1 / 1;
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+
+/* ============================================================
+   МАРКЕРЫ УДАЛЕНИЯ И ИЗМЕНЕНИЯ РАЗМЕРА
+   ============================================================ */
+.cc-edit-mark-minus,
+.cc-edit-mark-resize{
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  z-index: 5;
+  transition: transform var(--dur-fast) var(--ease-bounce);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cc-edit-mark-minus{
+  top: -4px;
+  left: -4px;
+  background: #ff3b30;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(255, 59, 48, .55);
+}
+
+.cc-edit-mark-resize{
+  bottom: -4px;
+  right: -4px;
+  background: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px var(--accent-glow);
+}
+
+.cc-edit-mode .cc-edit-mark-minus,
+.cc-edit-mode .cc-edit-mark-resize{
+  display: flex;
+}
+
+.cc-edit-mark-minus:active,
+.cc-edit-mark-resize:active{
+  transform: scale(0.85);
+}
+
+/* ============================================================
+   ТЁМНАЯ / СВЕТЛАЯ ТЕМА
+   ============================================================ */
+body.light .cc-edit-toolbar,
+body.light .cc-edit-tray{
+  background: rgba(255, 255, 255, .50);
+}
+
+body.light .cc-edit-action{
+  background: rgba(255, 255, 255, .55);
+}
+
+body.light .cc-swatch-btn{
+  background: rgba(255, 255, 255, .55);
+}
+
+body.light .cc-tray-item{
+  background: rgba(255, 255, 255, .40);
+}
+
+/* ============================================================
+   АДАПТИВ
+   ============================================================ */
+@media (max-width: 360px){
+  .cc-edit-toolbar{
+    padding: 10px;
+    gap: 8px;
+  }
+  .cc-edit-action{
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .cc-swatch-btn{
+    padding: 5px 10px;
+    font-size: 10.5px;
+  }
+  .cc-color-dot{
+    width: 24px;
+    height: 24px;
+  }
+  .cc-edit-tray{
+    padding: 10px;
+  }
+  .cc-edit-tray-grid{
+    gap: 6px;
+  }
+  .cc-tray-item-icon{
+    width: 30px;
+    height: 30px;
+  }
+  .cc-tray-item-icon svg{
+    width: 14px;
+    height: 14px;
+  }
+  .cc-tray-item-label{
+    font-size: 9px;
+  }
+  .cc-edit-mark-minus,
+  .cc-edit-mark-resize{
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce){
+  .cc-edit-toolbar,
+  .cc-edit-action,
+  .cc-swatch-btn,
+  .cc-color-dot,
+  .cc-tray-item,
+  .cc-tray-item-add,
+  .cc-edit-mark-minus,
+  .cc-edit-mark-resize{
+    transition-duration: 0.01ms !important;
+  }
+  .cc-edit-mode .cc-tile{
+    animation: none !important;
+  }
+}
