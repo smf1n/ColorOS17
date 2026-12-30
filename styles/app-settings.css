@@ -1,0 +1,480 @@
+/* ============================================================
+   ColorOS 17 · App · Settings
+   Стили экрана «Настройки»: шапка, поиск, карточка профиля,
+   группы, тумблеры, панель акцента, экран «О телефоне».
+   ============================================================ */
+
+/* ============================================================
+   КОРНЕВОЙ КОНТЕЙНЕР
+   ============================================================ */
+.cos-settings-root{
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+.cos-settings-scroll{
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 54px 18px 90px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.cos-settings-scroll::-webkit-scrollbar{ display: none; }
+
+/* ============================================================
+   ЗАГОЛОВОК
+   ============================================================ */
+.cos-header{
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  color: var(--text-primary);
+  margin-bottom: 14px;
+  padding: 0 4px;
+  line-height: 1.1;
+}
+
+/* ============================================================
+   ПОИСК
+   ============================================================ */
+.cos-search{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 1px var(--glass-inset),
+    0 6px 18px var(--shadow-soft);
+  margin-bottom: 16px;
+  transition: box-shadow var(--dur-base) var(--ease-spring);
+}
+
+.cos-search:focus-within{
+  box-shadow:
+    inset 0 1px 1px var(--glass-inset),
+    0 0 0 2px var(--accent-glow),
+    0 6px 18px var(--shadow-soft);
+}
+
+.cos-search svg{
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  stroke: var(--text-tertiary);
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cos-search input{
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.3;
+}
+
+.cos-search input::placeholder{
+  color: var(--text-tertiary);
+}
+
+/* ============================================================
+   СТЕКЛЯННАЯ КАРТОЧКА
+   ============================================================ */
+.cos-card{
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+  box-shadow:
+    inset 0 1px 1px var(--glass-inset),
+    0 8px 24px var(--shadow-soft);
+  margin-bottom: 14px;
+  overflow: hidden;
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+
+/* ============================================================
+   КАРТОЧКА АККАУНТА
+   ============================================================ */
+.cos-account{
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  cursor: pointer;
+}
+
+.cos-account:active{ transform: scale(0.97); }
+
+.cos-avatar{
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3d8bff, #8e5cff);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  flex-shrink: 0;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .45),
+    0 4px 14px rgba(61, 139, 255, .40);
+}
+
+.cos-account-info{
+  flex: 1;
+  min-width: 0;
+}
+
+.cos-account-name{
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.cos-account-sub{
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cos-account-arrow{
+  width: 18px;
+  height: 18px;
+  stroke: var(--text-tertiary);
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   ГРУППЫ
+   ============================================================ */
+.cos-group-title{
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 4px 8px 8px;
+}
+
+/* ============================================================
+   ПУНКТ СПИСКА
+   ============================================================ */
+.cos-list-item{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--glass-border);
+  transition:
+    background var(--dur-fast) var(--ease-spring),
+    transform var(--dur-fast) var(--ease-spring);
+  cursor: pointer;
+}
+
+.cos-list-item:last-child{ border-bottom: none; }
+
+.cos-list-item:active{
+  transform: scale(0.98);
+  background: rgba(127, 127, 127, .06);
+}
+
+.cos-list-item.hidden{ display: none; }
+
+.cos-list-icon{
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .45),
+    0 2px 8px var(--shadow-soft);
+}
+
+.cos-list-icon svg{
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cos-list-text{
+  flex: 1;
+  min-width: 0;
+}
+
+.cos-list-title{
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.cos-list-sub{
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cos-list-arrow{
+  width: 16px;
+  height: 16px;
+  stroke: var(--text-tertiary);
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   ТУМБЛЕР
+   ============================================================ */
+.cos-switch{
+  width: 44px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  background: rgba(120, 120, 128, .30);
+  position: relative;
+  cursor: pointer;
+  transition:
+    background var(--dur-base) var(--ease-spring),
+    box-shadow var(--dur-base) var(--ease-spring);
+  flex-shrink: 0;
+}
+
+.cos-switch::after{
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .30);
+  transition:
+    transform var(--dur-base) var(--ease-bounce),
+    box-shadow var(--dur-base) var(--ease-spring);
+}
+
+.cos-switch.on{
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+.cos-switch.on::after{
+  transform: translateX(18px);
+  box-shadow: 0 0 8px rgba(255, 255, 255, .65);
+}
+
+/* ============================================================
+   ПАНЕЛЬ АКЦЕНТНОГО ЦВЕТА
+   ============================================================ */
+.cos-accent-panel{
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 16px;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-height var(--dur-slow) var(--ease-spring),
+    opacity var(--dur-base) var(--ease-spring),
+    padding var(--dur-slow) var(--ease-spring);
+  border-radius: var(--radius-card);
+}
+
+.cos-accent-panel.open{
+  max-height: 160px;
+  opacity: 1;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 1px var(--glass-inset),
+    0 8px 24px var(--shadow-soft);
+}
+
+.cos-accent-label{
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.cos-accent-swatches{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.cos-accent-swatch{
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .25);
+  cursor: pointer;
+  transition:
+    transform var(--dur-base) var(--ease-bounce),
+    border-color var(--dur-base) var(--ease-spring),
+    box-shadow var(--dur-base) var(--ease-spring);
+  will-change: transform;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cos-accent-swatch:active{ transform: scale(0.86); }
+
+.cos-accent-swatch.active{
+  border-color: #fff;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, .5),
+    0 0 12px rgba(255, 255, 255, .55);
+  transform: scale(1.05);
+}
+
+/* ============================================================
+   ЭКРАН «О ТЕЛЕФОНЕ»
+   ============================================================ */
+.cos-about{
+  display: flex;
+  flex-direction: column;
+}
+
+.cos-about-back{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px 8px 4px;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  margin-bottom: 8px;
+  align-self: flex-start;
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+
+.cos-about-back:active{ transform: scale(0.94); }
+
+.cos-about-back svg{
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cos-about-hero{
+  padding: 24px 20px;
+  text-align: center;
+}
+
+.cos-about-device{
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.cos-about-os{
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+
+/* ============================================================
+   ТЁМНАЯ / СВЕТЛАЯ ТЕМА
+   ============================================================ */
+body.light .cos-list-item:active{
+  background: rgba(0, 0, 0, .05);
+}
+
+body.light .cos-switch{
+  background: rgba(120, 120, 128, .20);
+}
+
+body.light .cos-avatar{
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .45),
+    0 4px 14px rgba(61, 139, 255, .30);
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce){
+  .cos-card,
+  .cos-account,
+  .cos-list-item,
+  .cos-switch,
+  .cos-accent-swatch,
+  .cos-accent-panel,
+  .cos-about-back{
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================================
+   АДАПТИВ
+   ============================================================ */
+@media (max-width: 360px){
+  .cos-header{ font-size: 28px; }
+  .cos-account-name{ font-size: 15px; }
+  .cos-list-title{ font-size: 13px; }
+  .cos-list-sub{ font-size: 11px; }
+  .cos-avatar{ width: 46px; height: 46px; font-size: 18px; }
+  .cos-list-icon{ width: 30px; height: 30px; }
+  .cos-list-icon svg{ width: 16px; height: 16px; }
+  .cos-about-device{ font-size: 20px; }
+}
